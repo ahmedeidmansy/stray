@@ -1,5 +1,5 @@
 """Real-process tests: spawn genuine orphans and check scan/kill. Unix only."""
-import json, os, subprocess, sys, tempfile, textwrap, time
+import json, os, shutil, subprocess, sys, tempfile, textwrap, time
 import pytest
 
 pytestmark = pytest.mark.skipif(sys.platform.startswith("win"), reason="spawns unix orphans")
@@ -18,7 +18,8 @@ def make_project(root, name="demo-app"):
 
 def spawn_orphan(proj, vite, keep_tty_parent=False):
     # double fork: the intermediate shell exits, leaving vite adopted by init
-    subprocess.run(["sh", "-c", "cd '%s' && (setsid '%s' </dev/null >/dev/null 2>&1 &)" % (proj, vite)], check=True)
+    setsid = "setsid " if shutil.which("setsid") else ""   # macOS has no setsid binary
+    subprocess.run(["sh", "-c", "cd '%s' && (%s'%s' </dev/null >/dev/null 2>&1 &)" % (proj, setsid, vite)], check=True)
     time.sleep(0.5)
 
 
@@ -80,7 +81,7 @@ def test_young_process_ignored_by_default(proj):
 
 
 def test_unrelated_orphan_sleep_not_flagged(tmp_path):
-    subprocess.run(["sh", "-c", "(setsid sleep 77 </dev/null >/dev/null 2>&1 &)"], check=True)
+    subprocess.run(["sh", "-c", "(sleep 77 </dev/null >/dev/null 2>&1 &)"], check=True)
     time.sleep(0.3)
     try:
         data = json.loads(run("scan", "--min-age", "0", "--all", "--json").stdout)

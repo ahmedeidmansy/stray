@@ -9,7 +9,15 @@ t.spawn_orphan(proj, server)
 try:
     r = subprocess.run(["stray", "scan", "--min-age", "0", "--json"], capture_output=True, text=True)
     print(r.stdout, r.stderr)
-    assert r.returncode == 0 and t.mine(json.loads(r.stdout), proj), "scan did not find the orphan"
+    if not (r.returncode == 0 and t.mine(json.loads(r.stdout), proj)):
+        sys.path.insert(0, os.path.join(t.ROOT, "src"))
+        from stray import procs
+        print("DEBUG proj", proj)
+        for p in procs.list_procs():
+            if "vite" in p.cmd or p.pid == os.getpid():
+                print("DEBUG", p)
+        print(subprocess.run(["stray", "scan", "--all", "--why", "--min-age", "0"], capture_output=True, text=True).stdout)
+        raise AssertionError("scan did not find the orphan")
     r = subprocess.run(["stray", "kill", "--min-age", "0", "--yes", "--project", proj], capture_output=True, text=True)
     print(r.stdout, r.stderr)
     assert r.returncode == 0, "kill failed"
