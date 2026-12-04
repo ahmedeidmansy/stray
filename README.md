@@ -14,15 +14,19 @@ $ stray kill          # asks before killing anything
 
 The PyPI name `stray` belongs to another project. A `stray-procs` package is planned but is **not published yet**, so install from GitHub for now.
 
-## Status: Linux tested, macOS and Windows experimental
+## Status: CI-tested on Linux, macOS and Windows
 
-| Platform | State |
-|---|---|
-| Linux | Tested: 6 automated tests that spawn real orphaned processes, plus a manual run with real Node servers. |
-| macOS | Code written (`ps`, `lsof`), **never run**. Reports welcome. |
-| Windows | Code written (PowerShell CIM, `taskkill`), **never run**. "Orphan" there means the parent PID no longer exists. |
+[![CI](https://github.com/ahmedeidmansy/stray/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedeidmansy/stray/actions/workflows/ci.yml)
 
-Python 3.8+. No dependencies.
+Every push runs the tests and a real scan-and-kill smoke test on GitHub Actions runners (Python 3.9 and 3.12).
+
+| Platform | What CI proves | Not proven |
+|---|---|---|
+| Linux (Ubuntu 24.04) | Process listing, orphan detection, grouping by project, `kill`, and the safety checks, with real spawned orphans. Also run by hand against real Node servers. | |
+| macOS (GitHub runner) | Same real-orphan tests and smoke test pass: `ps` parsing, orphan detection, project grouping, `kill`. | Listening ports (`lsof`) and a real Node dev server. Not run on a personal Mac. |
+| Windows (GitHub runner) | Same real-orphan tests and smoke test pass: PowerShell process listing, orphan detection, grouping, `taskkill`. Two Windows bugs found by CI are fixed. | Listening ports (`netstat`), killing a deep process tree, a real Node dev server. Not run on a personal PC. |
+
+A CI runner is a clean virtual machine, not a real developer's machine. Reports from real Macs and PCs are still welcome ([#1](https://github.com/ahmedeidmansy/stray/issues/1), [#2](https://github.com/ahmedeidmansy/stray/issues/2)). Python 3.9+ is tested; 3.8 is not.
 
 ## What it does
 
@@ -76,7 +80,7 @@ pip install -e . pytest
 pytest
 ```
 
-The tests spawn real orphaned processes (Unix only) and check that scan finds them, grouping, kill, and that live children, young processes and unrelated orphans are left alone.
+The tests spawn real orphaned processes on all three platforms (`tests/test_portable.py`, plus Unix-only extras in `tests/test_real.py`) and check that scan finds them, grouping, kill, and that live children, young processes and unrelated orphans are left alone.
 
 ## License
 
