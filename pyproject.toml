@@ -10,11 +10,11 @@ readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Ahmed Mansy"}]
 keywords = ["processes", "orphan", "zombie", "dev-server", "cleanup", "mcp", "ai-agents"]
+requires-python = ">=3.8"
+dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/ahmedeidmansy/stray"
-requires-python = ">=3.8"
-dependencies = []
 
 [project.scripts]
 stray = "stray.cli:main"
