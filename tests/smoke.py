@@ -16,6 +16,7 @@ try:
         for p in procs.list_procs():
             if "vite" in p.cmd or p.pid == os.getpid():
                 print("DEBUG", p)
+        print("DEBUG parent", [p for p in procs.list_procs() if p.pid == [q.ppid for q in procs.list_procs() if "vite" in q.cmd][0]])
         print(subprocess.run(["stray", "scan", "--all", "--why", "--min-age", "0"], capture_output=True, text=True).stdout)
         raise AssertionError("scan did not find the orphan")
     r = subprocess.run(["stray", "kill", "--min-age", "0", "--yes", "--project", proj], capture_output=True, text=True)
