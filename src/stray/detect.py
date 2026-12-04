@@ -9,7 +9,7 @@ from . import procs as P
 # (regex on command line, kind, label, points)
 PATTERNS = [
     (r"\bnext[ -](dev|start|server)\b|next-server", "dev", "next dev", 5),
-    (r"(^|[/\s])vite(\s|$)|vitest|\bwebpack(-dev-server)?\s+(serve|--watch)|webpack-dev-server", "dev", "vite/webpack/vitest", 5),
+    (r"(^|[/\\\s])vite(\s|$)|vitest|\bwebpack(-dev-server)?\s+(serve|--watch)|webpack-dev-server", "dev", "vite/webpack/vitest", 5),
     (r"\bjest\b|\bmocha\b|\bplaywright\b.*(test|run-server)|\bcypress\b", "test", "test runner", 5),
     (r"\b(nodemon|tsx\s+watch|ts-node-dev|tsc\s+(-w|--watch)|storybook|astro\s+dev|nuxt\s+dev|remix\s+dev|expo\s+start|parcel|turbo\s+(run\s+)?dev|esbuild\s+--service|concurrently)\b", "dev", "watcher/dev server", 5),
     (r"\b(npm|pnpm|yarn|bun)\s+(run\s+)?(dev|test|start|serve|watch)\b|npm exec|npx\b", "dev", "package script", 4),

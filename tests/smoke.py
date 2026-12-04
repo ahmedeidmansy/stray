@@ -16,13 +16,6 @@ try:
         for p in procs.list_procs():
             if "vite" in p.cmd or p.pid == os.getpid():
                 print("DEBUG", p)
-        from stray import detect
-        allp = procs.list_procs()
-        by = {p.pid: p for p in allp}
-        v = [p for p in allp if "vite" in p.cmd][0]
-        print("DEBUG orphan?", detect.is_orphan(v, by), "in my ancestors?", v.pid in detect.ancestors(by, os.getpid()),
-              "protect?", bool(detect.PROTECT.search(v.cmd.split(" ")[0])))
-        print("DEBUG scan()", detect.scan(allp, min_age=0, include_low=True))
         print(subprocess.run(["stray", "scan", "--all", "--why", "--min-age", "0"], capture_output=True, text=True).stdout)
         raise AssertionError("scan did not find the orphan")
     r = subprocess.run(["stray", "kill", "--min-age", "0", "--yes", "--project", proj], capture_output=True, text=True)

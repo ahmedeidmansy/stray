@@ -1,5 +1,5 @@
 """Cross-platform real-process tests (Linux, macOS, Windows). Spawns genuine orphans using Python itself."""
-import json, os, subprocess, sys, textwrap, time
+import json, os, subprocess, sys, tempfile, textwrap, time
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -59,8 +59,9 @@ def force_kill(server):
 
 
 @pytest.fixture
-def orphan(tmp_path):
-    proj, server = make_project(str(tmp_path))
+def orphan():
+    # not pytest's tmp_path: its directory name contains "pytest", which would match stray's pytest pattern and hide bugs
+    proj, server = make_project(tempfile.mkdtemp())
     pids = spawn_orphan(proj, server)
     yield proj, server, pids
     force_kill(server)
@@ -114,8 +115,8 @@ def test_scan_alone_kills_nothing(orphan):
     assert server_pids(server)
 
 
-def test_live_child_is_left_alone(tmp_path):
-    proj, server = make_project(str(tmp_path))
+def test_live_child_is_left_alone():
+    proj, server = make_project(tempfile.mkdtemp())
     parent = subprocess.Popen([sys.executable, "-c",
         "import subprocess,sys,time; c=subprocess.Popen([sys.executable,%r]); time.sleep(600)" % server])
     try:
