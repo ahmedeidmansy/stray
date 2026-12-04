@@ -22,6 +22,11 @@ def spawn_orphan(proj, vite, keep_tty_parent=False):
     time.sleep(0.5)
 
 
+def is_zombie(pid):
+    out = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+    return out == "" or out.startswith("Z")
+
+
 def pids(cmd_part):
     out = subprocess.run(["pgrep", "-f", cmd_part], capture_output=True, text=True).stdout.split()
     return [int(x) for x in out]
@@ -52,7 +57,7 @@ def test_orphan_found_grouped_and_killed(proj):
     r = run("kill", "--min-age", "0", "--yes", "--project", p)
     assert r.returncode == 0, r.stdout + r.stderr
     time.sleep(0.5)
-    assert not [x for x in pids(v) if open("/proc/%d/stat" % x).read().rsplit(")",1)[1].split()[0] != "Z"]
+    assert not [x for x in pids(v) if not is_zombie(x)]
 
 
 def test_live_child_of_a_running_shell_is_left_alone(proj):
