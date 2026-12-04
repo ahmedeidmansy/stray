@@ -87,19 +87,12 @@ def descendants(kids: Dict[int, List[P.Proc]], pid: int) -> List[P.Proc]:
     return out
 
 
-def _win_created(p: P.Proc) -> int:
-    m = re.search(r"Date\((\d+)\)", p.start or "")
-    return int(m.group(1)) if m else 0
-
-
 def is_orphan(p: P.Proc, by_pid: Dict[int, P.Proc]) -> Optional[str]:
     if p.ppid == 1 or p.ppid == 0:
         return "orphaned (parent exited)"
     par = by_pid.get(p.ppid)
     if par is None:
         return "orphaned (parent gone)"
-    if P.IS_WIN and _win_created(par) > _win_created(p) > 0:
-        return "orphaned (parent PID was reused)"   # Windows recycles PIDs; a parent younger than its child is a different process
     if not P.IS_WIN and re.match(r"(systemd|launchd)\b", par.name) and not p.has_tty:
         return "orphaned (adopted by session manager)"
     return None
